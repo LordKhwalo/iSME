@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SME Connect — Subject Matter Expert Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<!--
+  ╔══════════════════════════════════════════════════╗
+  ║  STEP 1 — Paste your Supabase credentials below  ║
+  ║  Supabase Dashboard → Project Settings → API     ║
+  ╚══════════════════════════════════════════════════╝
+-->
+<script>
+  const SUPABASE_URL  = 'https://wyvodqsroaledpzmzahy.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_vjSXjnyBqfnmsxKBnYordg_pAUjm-0j';
+  const CV_BUCKET     = 'cvs';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#0f1117;--paper:#f7f4ef;--warm:#f0ebe0;--gold:#c8973a;--gold-light:#e8b84b;--rust:#b85c38;--slate:#2d3a4a;--muted:#7a7670;--border:#ddd8ce;--success:#2e7d5b;--radius:4px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(60deg,transparent,transparent 60px,rgba(200,151,58,.04) 60px,rgba(200,151,58,.04) 61px),repeating-linear-gradient(-60deg,transparent,transparent 60px,rgba(200,151,58,.04) 60px,rgba(200,151,58,.04) 61px);pointer-events:none;z-index:0}
+.top-stripe{background:var(--ink);padding:10px 40px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10}
+.top-stripe-left{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.top-stripe-right{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.hero{position:relative;z-index:1;background:var(--ink);padding:72px 40px 80px;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:60px;background:var(--paper);clip-path:ellipse(55% 100% at 50% 100%)}
+.hero-deco{position:absolute;top:0;right:0;width:300px;height:100%;background:linear-gradient(135deg,transparent 40%,rgba(200,151,58,.12) 40%);pointer-events:none}
+.hero-deco2{position:absolute;top:-40px;right:80px;width:200px;height:200px;border:1px solid rgba(200,151,58,.2);transform:rotate(30deg);pointer-events:none}
+.hero-inner{max-width:820px;margin:0 auto;position:relative}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:24px}
+.hero-eyebrow span{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hero-eyebrow-line{width:36px;height:1px;background:var(--gold);opacity:.6}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;line-height:1.1;color:#fff;max-width:640px;margin-bottom:24px}
+h1 em{font-style:italic;color:var(--gold-light)}
+.hero-sub{font-size:1.05rem;color:rgba(255,255,255,.62);max-width:520px;line-height:1.7;margin-bottom:32px;font-weight:300}
+.notice-banner{display:inline-flex;align-items:flex-start;gap:12px;background:rgba(200,151,58,.12);border:1px solid rgba(200,151,58,.3);border-left:3px solid var(--gold);padding:14px 18px;border-radius:var(--radius);max-width:560px}
+.notice-banner svg{flex-shrink:0;margin-top:2px}
+.notice-banner p{font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.6}
+.notice-banner strong{color:var(--gold-light)}
+.use-cases{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:60px 40px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.use-card{background:#fff;border:1px solid var(--border);border-top:3px solid var(--gold);padding:24px 20px;border-radius:var(--radius);box-shadow:0 2px 12px rgba(0,0,0,.04);opacity:0;transform:translateY(20px);animation:fadeUp .5s ease forwards}
+.use-card:nth-child(1){animation-delay:.1s}.use-card:nth-child(2){animation-delay:.2s}.use-card:nth-child(3){animation-delay:.3s}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+.use-card-icon{width:36px;height:36px;background:var(--warm);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:16px}
+.use-card h3{font-size:.82rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600}
+.use-card p{font-size:.88rem;color:var(--slate);line-height:1.6}
+.privacy-bar{position:relative;z-index:1;max-width:820px;margin:48px auto 0;padding:0 40px}
+.privacy-inner{background:var(--ink);border-radius:var(--radius);padding:20px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.privacy-shield{font-size:28px;flex-shrink:0}
+.privacy-text{flex:1;min-width:200px}
+.privacy-text strong{display:block;color:#fff;font-size:.88rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.privacy-text p{font-size:.82rem;color:rgba(255,255,255,.5);line-height:1.5}
+.privacy-pills{display:flex;gap:8px;flex-wrap:wrap}
+.privacy-pill{background:rgba(200,151,58,.15);border:1px solid rgba(200,151,58,.3);color:var(--gold-light);font-size:.75rem;letter-spacing:.5px;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.section-divider{position:relative;z-index:1;max-width:820px;margin:56px auto 0;padding:0 40px;display:flex;align-items:center;gap:16px}
+.section-divider hr{flex:1;border:none;border-top:1px solid var(--border)}
+.section-divider-label{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--slate);font-weight:700;white-space:nowrap}
+.section-divider-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;flex-shrink:0}
+.form-wrap{position:relative;z-index:1;max-width:820px;margin:36px auto 0;padding:0 40px 80px}
+form{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 4px 32px rgba(0,0,0,.06)}
+.form-section{padding:36px 40px;border-bottom:1px solid var(--warm)}
+.form-section-title{font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.form-row.single{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:.8rem;font-weight:600;color:var(--slate);letter-spacing:.3px}
+label .req{color:var(--rust);margin-left:2px}
+label .opt{color:var(--muted);font-weight:400;font-size:.74rem;margin-left:4px}
+input[type=text],input[type=email],input[type=tel],select{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,151,58,.15);background:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237a7670' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+input::placeholder{color:#b5b0a8}
+.chips-hint{font-size:.78rem;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.chips-hint strong{color:var(--rust);font-weight:600}
+.chips-grid{display:flex;flex-wrap:wrap;gap:9px}
+.chip input[type=checkbox]{display:none}
+.chip label{display:inline-block;padding:8px 16px;border:1px solid var(--border);border-radius:20px;font-size:.82rem;font-weight:500;color:var(--slate);cursor:pointer;transition:all .18s;background:var(--paper);user-select:none}
+.chip input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--gold-light)}
+.chip label:hover{border-color:var(--gold);color:var(--gold)}
+.chip.maxed label{opacity:.4;pointer-events:none}
+.chip.maxed input:checked+label{opacity:1;pointer-events:auto}
+#chip-counter{margin-top:10px;font-size:.78rem;color:var(--muted)}
+#chip-counter.at-max{color:var(--rust);font-weight:600}
+.upload-zone{border:2px dashed var(--border);border-radius:6px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--paper);position:relative}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--gold);background:rgba(200,151,58,.05)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:32px;margin-bottom:10px;display:block}
+.upload-zone p{font-size:.88rem;color:var(--slate);margin-bottom:4px}
+.upload-zone small{font-size:.76rem;color:var(--muted)}
+.upload-chosen{display:none;align-items:center;justify-content:center;gap:8px;color:var(--success);font-weight:600;font-size:.88rem}
+.upload-zone.has-file .upload-default{display:none}
+.upload-zone.has-file .upload-chosen{display:flex}
+.consent-box{display:flex;align-items:flex-start;gap:12px;background:var(--warm);border:1px solid var(--border);padding:18px 20px;border-radius:var(--radius)}
+.consent-box input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:var(--gold);cursor:pointer}
+.consent-box label{font-size:.82rem;color:var(--slate);line-height:1.6;cursor:pointer;font-weight:400;letter-spacing:0}
+.submit-row{padding:28px 40px;background:var(--warm);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--border)}
+.submit-note{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+button[type=submit]{background:var(--ink);color:#fff;border:none;padding:14px 40px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:var(--radius);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+button[type=submit]::after{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .3s ease;z-index:0}
+button[type=submit]:hover:not(:disabled)::after{transform:translateX(0)}
+button[type=submit] span{position:relative;z-index:1}
+button[type=submit]:disabled{opacity:.5;cursor:not-allowed}
+.success-overlay{display:none;padding:64px 40px;text-align:center}
+.success-overlay.show{display:block}
+.success-icon{width:72px;height:72px;background:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:28px}
+.success-overlay h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--ink);margin-bottom:12px}
+.success-overlay p{color:var(--muted);font-size:.92rem;max-width:380px;margin:0 auto;line-height:1.7}
+.form-error{display:none;background:#fff0ee;border:1px solid #f0b8b0;border-left:3px solid var(--rust);padding:14px 18px;border-radius:var(--radius);margin:24px 40px 0;font-size:.85rem;color:var(--rust)}
+.form-error.show{display:block}
+footer{position:relative;z-index:1;background:var(--ink);padding:28px 40px;text-align:center}
+footer p{font-size:.78rem;color:rgba(255,255,255,.35);line-height:1.7}
+footer strong{color:rgba(255,255,255,.6)}
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr}
+  .hero,.use-cases,.privacy-bar,.form-wrap,.section-divider{padding-left:24px;padding-right:24px}
+  .form-section{padding:28px 24px}.submit-row{padding:24px}
+  .top-stripe{padding:10px 24px}.top-stripe-right{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top-stripe">
+  <div class="top-stripe-left">SME Connect · South Africa</div>
+  <div class="top-stripe-right">Not a recruitment platform &nbsp;|&nbsp; Not affiliated with any agency</div>
+</div>
+
+<section class="hero">
+  <div class="hero-deco"></div><div class="hero-deco2"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><div class="hero-eyebrow-line"></div><span>Subject Matter Expert Registry</span></div>
+    <h1>We connect <em>expert minds</em> to the work that needs them</h1>
+    <p class="hero-sub">We maintain a confidential registry of Subject Matter Experts across South Africa — available on an <strong style="color:#fff">ad hoc basis</strong> to support project panels and <strong style="color:#fff">SCM due diligence committees</strong>.</p>
+    <div class="notice-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8973a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p><strong>This is not a recruitment website.</strong> We do not place candidates in permanent roles, and we will never sell, share, or disclose your details to third-party organisations. Your profile is used solely for expert matching on specific engagements.</p>
+    </div>
+  </div>
+</section>
+
+<div class="use-cases">
+  <div class="use-card"><div class="use-card-icon">📋</div><h3>SCM Committees</h3><p>Supply Chain Management bid evaluation & due diligence panels requiring specialist input.</p></div>
+  <div class="use-card"><div class="use-card-icon">🔬</div><h3>Project Advisory</h3><p>Short-term technical advisory roles on funded projects, feasibility studies, and reviews.</p></div>
+  <div class="use-card"><div class="use-card-icon">🛡️</div><h3>Ad Hoc Engagements</h3><p>Time-bound expert consultations — your schedule, your terms, your expertise applied where it counts.</p></div>
+</div>
+
+<div class="privacy-bar">
+  <div class="privacy-inner">
+    <div class="privacy-shield">🔒</div>
+    <div class="privacy-text"><strong>Your Privacy, Protected</strong><p>Stored securely · Not shared with third parties · No cold calls from recruiters</p></div>
+    <div class="privacy-pills"><span class="privacy-pill">POPIA Compliant</span><span class="privacy-pill">No Agency Fees</span><span class="privacy-pill">Confidential</span></div>
+  </div>
+</div>
+
+<div class="section-divider"><hr/><div class="section-divider-dot"></div><div class="section-divider-label">Register Your Profile</div><div class="section-divider-dot"></div><hr/></div>
+
+<div class="form-wrap">
+  <form id="sme-form" novalidate>
+    <div class="form-error" id="form-error"></div>
+
+    <div class="form-section">
+      <div class="form-section-title">Personal Information</div>
+      <div class="form-row">
+        <div class="field"><label for="fname">First Name <span class="req">*</span></label><input type="text" id="fname" placeholder="e.g. Thabo" required/></div>
+        <div class="field"><label for="lname">Last Name <span class="req">*</span></label><input type="text" id="lname" placeholder="e.g. Nkosi" required/></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="email">Email Address <span class="req">*</span></label><input type="email" id="email" placeholder="you@example.com" required/></div>
+        <div class="field"><label for="phone">Phone Number <span class="opt">(optional)</span></label><input type="tel" id="phone" placeholder="+27 xx xxx xxxx"/></div>
+      </div>
+      <div class="form-row single">
+        <div class="field"><label for="linkedin">LinkedIn URL <span class="opt">(optional)</span></label><input type="text" id="linkedin" placeholder="https://linkedin.com/in/your-profile"/></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Industry Expertise</div>
+      <div class="chips-hint">Select up to <strong>3 industries</strong></div>
+      <div class="chips-grid" id="chips-grid"></div>
+      <div id="chip-counter">0 of 3 selected</div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Location</div>
+      <div class="form-row single">
+        <div class="field">
+          <label for="province">Province <span class="req">*</span></label>
+          <select id="province" required><option value="" disabled selected>Select your province</option>
+            <option>Eastern Cape</option><option>Free State</option><option>Gauteng</option>
+            <option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option>
+            <option>North West</option><option>Northern Cape</option><option>Western Cape</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">CV / Profile Document</div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="cv-file" accept=".pdf,.doc,.docx"/>
+        <div class="upload-default">
+          <span class="upload-icon">📄</span>
+          <p><strong>Drop your CV or professional profile here</strong></p>
+          <p>or click to browse your files</p>
+          <small style="margin-top:8px;display:block">PDF, DOC or DOCX · Maximum 5MB</small>
+        </div>
+        <div class="upload-chosen">✅ &nbsp;<span id="file-name">File selected</span></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Declaration &amp; Consent</div>
+      <div class="consent-box">
+        <input type="checkbox" id="consent" required/>
+        <label for="consent">I confirm that the information provided is accurate and I consent to my profile being held in a confidential registry and shared only with relevant project teams or SCM evaluation committees on an ad hoc basis. I understand this is <strong>not a recruitment process</strong>, and my details will not be sold or shared with third-party organisations.</label>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <div class="submit-note"><span>🔐</span> Submitted securely · POPIA compliant</div>
+      <button type="submit" id="submit-btn" disabled><span>Submit My Profile →</span></button>
+    </div>
+
+    <div class="success-overlay" id="success-overlay">
+      <div class="success-icon">✓</div>
+      <h2>Profile Received</h2>
+      <p>Thank you for registering. Your profile has been added to our confidential SME registry. We'll reach out directly when a relevant engagement arises.</p>
+    </div>
+  </form>
+</div>
+
+<footer>
+  <p><strong>SME Connect</strong> · Subject Matter Expert Registry · South Africa<br/>
+  Not affiliated with any recruitment agency. We do not charge experts any fees.<br/>
+  Data handled in accordance with the <strong>Protection of Personal Information Act (POPIA)</strong>, Act 4 of 2013.</p>
+</footer>
+
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const INDUSTRIES = [
+  "Information Technology","Cybersecurity","Cloud Infrastructure","Software Development",
+  "Data Science & Analytics","Civil Engineering","Electrical Engineering","Mechanical Engineering",
+  "Water & Sanitation","Construction & Infrastructure","Finance & Accounting",
+  "Supply Chain Management","Procurement & Tendering","Legal & Compliance","Healthcare & Medical",
+  "Education & Training","Environmental Science","Agriculture & Agri-processing",
+  "Energy & Renewables","Mining & Resources","Urban Planning","Project Management",
+  "Human Resources","Public Administration","Transport & Logistics"
+];
+
+const grid = document.getElementById('chips-grid');
+const counter = document.getElementById('chip-counter');
+INDUSTRIES.forEach((ind,i)=>{
+  const w=document.createElement('div'); w.className='chip';
+  w.innerHTML=`<input type="checkbox" id="c${i}" value="${ind}"><label for="c${i}">${ind}</label>`;
+  grid.appendChild(w);
+});
+
+function updateChips(){
+  const n=grid.querySelectorAll('input:checked').length;
+  counter.textContent=`${n} of 3 selected`;
+  counter.classList.toggle('at-max',n===3);
+  grid.querySelectorAll('.chip').forEach(c=>{
+    const cb=c.querySelector('input');
+    c.classList.toggle('maxed',!cb.checked&&n>=3);
+  });
+  checkReady();
+}
+grid.addEventListener('change',updateChips);
+
+const uploadZone=document.getElementById('upload-zone');
+const fileInput=document.getElementById('cv-file');
+const fileName=document.getElementById('file-name');
+fileInput.addEventListener('change',()=>{
+  if(!fileInput.files[0]) return;
+  if(fileInput.files[0].size>5*1024*1024){alert('File exceeds 5MB.');fileInput.value='';return;}
+  fileName.textContent=fileInput.files[0].name;
+  uploadZone.classList.add('has-file');
+  checkReady();
+});
+['dragenter','dragover'].forEach(e=>uploadZone.addEventListener(e,ev=>{ev.preventDefault();uploadZone.classList.add('drag-over')}));
+['dragleave','drop'].forEach(e=>uploadZone.addEventListener(e,ev=>{ev.preventDefault();uploadZone.classList.remove('drag-over')}));
+uploadZone.addEventListener('drop',ev=>{
+  const f=ev.dataTransfer.files[0];
+  if(!f||f.size>5*1024*1024){alert('File exceeds 5MB.');return;}
+  fileInput.files=ev.dataTransfer.files;
+  fileName.textContent=f.name; uploadZone.classList.add('has-file'); checkReady();
+});
+
+const btn=document.getElementById('submit-btn');
+function checkReady(){
+  btn.disabled=!(
+    document.getElementById('fname').value.trim()&&
+    document.getElementById('lname').value.trim()&&
+    document.getElementById('email').value.includes('@')&&
+    document.getElementById('province').value&&
+    grid.querySelectorAll('input:checked').length>=1&&
+    fileInput.files[0]&&
+    document.getElementById('consent').checked
+  );
+}
+['fname','lname','email','province'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',checkReady);
+  document.getElementById(id).addEventListener('change',checkReady);
+});
+document.getElementById('consent').addEventListener('change',checkReady);
+
+document.getElementById('sme-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const errBox=document.getElementById('form-error');
+  errBox.classList.remove('show');
+  btn.disabled=true; btn.querySelector('span').textContent='Submitting…';
+  try {
+    const file=fileInput.files[0];
+    const ext=file.name.split('.').pop();
+    const email=document.getElementById('email').value.trim();
+    const cvPath=`${Date.now()}_${email.replace(/[^a-z0-9]/gi,'_')}.${ext}`;
+    const {error:upErr}=await sb.storage.from(CV_BUCKET).upload(cvPath,file,{upsert:false});
+    if(upErr) throw upErr;
+    const industries=[...grid.querySelectorAll('input:checked')].map(c=>c.value);
+    const {error:dbErr}=await sb.from('sme_profiles').insert([{
+      first_name:document.getElementById('fname').value.trim(),
+      last_name:document.getElementById('lname').value.trim(),
+      email, phone:document.getElementById('phone').value.trim()||null,
+      linkedin:document.getElementById('linkedin').value.trim()||null,
+      province:document.getElementById('province').value,
+      industries, cv_path:cvPath, status:'new',
+      submitted_at:new Date().toISOString()
+    }]);
+    if(dbErr) throw dbErr;
+    document.querySelectorAll('.form-section,.submit-row').forEach(el=>el.style.display='none');
+    document.getElementById('success-overlay').classList.add('show');
+  } catch(err){
+    errBox.textContent=err.message||'Something went wrong. Please try again.';
+    errBox.classList.add('show');
+    btn.disabled=false; btn.querySelector('span').textContent='Submit My Profile →';
+  }
+});
+</script>
+</body>
+</html>
